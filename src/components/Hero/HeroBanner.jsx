@@ -34,9 +34,7 @@ const stats = [
 
 export default function HeroBanner() {
   return (
-    <section className="relative min-h-205 overflow-hidden bg-black ">
-      {/* Banner Background */}
-      {/* Globe Background */}
+    <section className="relative min-h-205 overflow-hidden bg-black mt-20 ">
       <div
         className="
     pointer-events-none

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import "@heroui/styles"; 
 
-body{
-  background-color: black;
+body {
+  @apply bg-black;
 }

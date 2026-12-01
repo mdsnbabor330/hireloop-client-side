@@ -7,6 +7,9 @@ import Link from "next/link";
 import Image from "next/image";
 
 import hirelooplogo from "@/assets/images/logo.png";
+import { authClient } from "@/lib/auth-client";
+import { redirect, useRouter } from "next/navigation";
+import { toast } from "react-toastify";
 
 const navItems = [
   { name: "Browse Jobs", href: "/jobs" },
@@ -16,17 +19,38 @@ const navItems = [
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const Router = useRouter();
+
+  const { data: session, isPending } = authClient.useSession();
+
+  const user = session?.user;
+
+  const firstLetter = user?.name?.slice(0, 1).toUpperCase() || "U";
+
+  const handleLogout = async () => {
+    await authClient.signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          toast.success("Logged out successfully");
+          Router.push("/signin");
+          Router.refresh();
+        },
+      },
+    });
+  };
 
   return (
-    <nav className="w-full px-4 py-3 bg-black">
+    <nav className="w-full fixed top-0 bg-black px-4 py-3 z-11">
       <div className="mx-auto w-full max-w-300">
         <div className="relative flex h-13.5 items-center justify-between rounded-xl bg-[#202020] px-4 sm:px-5">
-          <Link href="/" className="object-cover w-100">
+          {/* Logo */}
+          <Link href="/" className="flex w-25 items-center">
             <Image
               src={hirelooplogo}
-              alt="hirelooplogo"
+              alt="Hireloop"
               width={100}
               height={100}
+              priority
             />
           </Link>
 
@@ -34,43 +58,70 @@ export default function Navbar() {
           <div className="hidden items-center md:flex">
             <div className="flex items-center gap-8">
               {navItems.map((item) => (
-                <a
+                <Link
                   key={item.name}
                   href={item.href}
                   className="text-[13px] text-white/60 transition hover:text-white"
                 >
                   {item.name}
-                </a>
+                </Link>
               ))}
             </div>
 
             <div className="mx-6 h-5 w-px bg-white/15" />
 
-            <div className="flex items-center gap-7">
-              <a
-                href="/login"
-                className="text-[13px] text-[#8b72ff] transition hover:text-[#a594ff]"
-              >
-                Sign In
-              </a>
+            {/* Auth Section */}
+            {isPending ? (
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 animate-pulse rounded-full bg-white/10" />
+                <div className="h-4 w-20 animate-pulse rounded bg-white/10" />
+              </div>
+            ) : user ? (
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#5b4df6] text-sm font-medium text-white">
+                    {firstLetter}
+                  </div>
 
-              <Button
-                as="a"
-                href="/signup"
-                className="h-10 rounded-lg bg-[#5b4df6] px-5 text-[13px] font-medium text-white transition hover:bg-[#685aff]"
-              >
-                Get Started
-              </Button>
-            </div>
+                  <p className="max-w-37.5 truncate text-sm text-white">
+                    {user.name}
+                  </p>
+                </div>
+                <div className="mx-2 h-5 w-px bg-white/15" />
+                <Button
+                  variant="light"
+                  onPress={handleLogout}
+                  className="rounded-lg bg-[#5b4df6] px-3 py-2 text-[13px] font-medium text-white transition hover:bg-[#685aff]"
+                >
+                  Logout
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-7">
+                <Link
+                  href="/signin"
+                  className="text-[13px] text-[#8b72ff] transition hover:text-[#a594ff]"
+                >
+                  Sign In
+                </Link>
+
+                <Link
+                  href="/signup"
+                  className="rounded-lg bg-[#5b4df6] px-5 py-2.5 text-[13px] font-medium text-white transition hover:bg-[#685aff]"
+                >
+                  Get Started
+                </Link>
+              </div>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
           <Button
             isIconOnly
-            variant="ghost"
+            variant="light"
             aria-label={isOpen ? "Close menu" : "Open menu"}
-            onPress={() => setIsOpen(!isOpen)}
-            className="text-white md:hidden"
+            onPress={() => setIsOpen((prev) => !prev)}
+            className="min-w-0 text-white md:hidden"
           >
             {isOpen ? (
               <Xmark width={20} height={20} />
@@ -83,34 +134,54 @@ export default function Navbar() {
           {isOpen && (
             <div className="absolute left-0 right-0 top-15.5 z-50 rounded-xl border border-white/10 bg-[#202020] p-4 shadow-2xl md:hidden">
               <div className="flex flex-col">
+                {/* Navigation Links */}
                 {navItems.map((item) => (
-                  <a
+                  <Link
                     key={item.name}
                     href={item.href}
                     onClick={() => setIsOpen(false)}
                     className="rounded-lg px-3 py-3 text-sm text-white/60 transition hover:bg-white/5 hover:text-white"
                   >
                     {item.name}
-                  </a>
+                  </Link>
                 ))}
 
                 <div className="my-2 h-px bg-white/10" />
 
-                <a
-                  href="/login"
-                  onClick={() => setIsOpen(false)}
-                  className="rounded-lg px-3 py-3 text-sm text-[#8b72ff] hover:bg-white/5"
-                >
-                  Sign In
-                </a>
+                {/* Mobile Auth */}
+                {isPending ? (
+                  <div className="px-3 py-3">
+                    <div className="h-4 w-24 animate-pulse rounded bg-white/10" />
+                  </div>
+                ) : user ? (
+                  <div className="flex items-center gap-3 px-3 py-3">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#a594ff] text-sm font-medium text-white">
+                      {firstLetter}
+                    </div>
 
-                <Button
-                  as="a"
-                  href="/signup"
-                  className="mt-2 h-10 w-full rounded-lg bg-[#5b4df6] text-sm text-white"
-                >
-                  Get Started
-                </Button>
+                    <p className="max-w-45 truncate text-sm text-white">
+                      {user.name}
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <Link
+                      href="/signin"
+                      onClick={() => setIsOpen(false)}
+                      className="rounded-lg px-3 py-3 text-sm text-[#8b72ff] transition hover:bg-white/5"
+                    >
+                      Sign In
+                    </Link>
+
+                    <Link
+                      href="/signup"
+                      onClick={() => setIsOpen(false)}
+                      className="mt-2 w-full rounded-lg bg-[#5b4df6] px-3 py-2.5 text-center text-sm text-white transition hover:bg-[#685aff]"
+                    >
+                      Get Started
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
           )}
