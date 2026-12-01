@@ -59,7 +59,7 @@ export default function SignUpPage() {
   };
 
   return (
-    <main className="min-h-screen bg-black text-white">
+    <main className="min-h-screen bg-black text-white mt-10">
       <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
         {/* Background Glow */}
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-150 w-150 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#5b4df6]/10 blur-[140px]" />

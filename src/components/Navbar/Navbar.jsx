@@ -8,8 +8,10 @@ import Image from "next/image";
 
 import hirelooplogo from "@/assets/images/logo.png";
 import { authClient } from "@/lib/auth-client";
-import { redirect, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
+
+import {Dropdown} from "@heroui/react";
 
 const navItems = [
   { name: "Browse Jobs", href: "/jobs" },
@@ -73,28 +75,63 @@ export default function Navbar() {
             {/* Auth Section */}
             {isPending ? (
               <div className="flex items-center gap-2">
-                <div className="h-8 w-8 animate-pulse rounded-full bg-white/10" />
                 <div className="h-4 w-20 animate-pulse rounded bg-white/10" />
+                <div className="h-8 w-8 animate-pulse rounded-full bg-white/10" />
               </div>
             ) : user ? (
               <div className="flex items-center gap-2">
-                <div className="flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#5b4df6] text-sm font-medium text-white">
-                    {firstLetter}
-                  </div>
+                <p className="max-w-37.5 truncate text-sm text-white">
+                  {user.name}
+                </p>
 
-                  <p className="max-w-37.5 truncate text-sm text-white">
-                    {user.name}
-                  </p>
+                <div>
+                  <Dropdown>
+                    <Dropdown.Trigger>
+                      <Button isIconOnly aria-label="Menu" variant="secondary">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#5b4df6] text-sm font-medium text-white">
+                          {firstLetter}
+                        </div>
+                      </Button>
+                    </Dropdown.Trigger>
+
+                    <Dropdown.Popover
+                      placement="bottom end"
+                      className="rounded-lg border border-white/10 bg-black text-white p-1 shadow-xl hover:bg-black"
+                    >
+                      <Dropdown.Menu
+                        onAction={(key) => console.log(`Selected: ${key}`)}
+                      >
+                        <Dropdown.Section>
+                          <Dropdown.Item
+                            id="dashboard"
+                            textValue="dashboard"
+                            className="hover:bg-transparent data-[hovered]:bg-transparent cursor-pointer"
+                          >
+                            <Link
+                              href="/dashboard/recruiter"
+                              className="block w-full cursor-pointer"
+                            >
+                              Dashboard
+                            </Link>
+                          </Dropdown.Item>
+
+                          <Dropdown.Item
+                            id="logout"
+                            textValue="logout"
+                            className="hover:bg-transparent data-[hovered]:bg-transparent cursor-pointer"
+                          >
+                            <p
+                              onClick={handleLogout}
+                              className="w-full text-left font-bold text-[#8b72ff] cursor-pointer"
+                            >
+                              Sign Out
+                            </p>
+                          </Dropdown.Item>
+                        </Dropdown.Section>
+                      </Dropdown.Menu>
+                    </Dropdown.Popover>
+                  </Dropdown>
                 </div>
-                <div className="mx-2 h-5 w-px bg-white/15" />
-                <Button
-                  variant="light"
-                  onPress={handleLogout}
-                  className="rounded-lg bg-[#5b4df6] px-3 py-2 text-[13px] font-medium text-white transition hover:bg-[#685aff]"
-                >
-                  Logout
-                </Button>
               </div>
             ) : (
               <div className="flex items-center gap-7">
@@ -145,6 +182,18 @@ export default function Navbar() {
                     {item.name}
                   </Link>
                 ))}
+                <Link
+                  href="/dashboard/recruiter"
+                  className="rounded-lg px-3 py-3 text-sm text-white/60 transition hover:bg-white/5 hover:text-white"
+                >
+                  Dashboard
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="rounded-lg px-3 py-3 text-left text-[#8b72ff] font-bold transition hover:bg-white/5 hover:text-white"
+                >
+                  Sign Out
+                </button>
 
                 <div className="my-2 h-px bg-white/10" />
 
@@ -154,12 +203,11 @@ export default function Navbar() {
                     <div className="h-4 w-24 animate-pulse rounded bg-white/10" />
                   </div>
                 ) : user ? (
-                  <div className="flex items-center gap-3 px-3 py-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#a594ff] text-sm font-medium text-white">
+                  <div className="flex items-center gap-2">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#5b4df6] text-sm font-medium text-white">
                       {firstLetter}
                     </div>
-
-                    <p className="max-w-45 truncate text-sm text-white">
+                    <p className="max-w-37.5 truncate text-sm text-white">
                       {user.name}
                     </p>
                   </div>

@@ -41,7 +41,7 @@ const Recruiter = () => {
   ];
   return (
     <div className="flex flex-col gap-8 bg-[#121212] p-2 text-white ">
-      <h1 className="text-3xl font-bold">Welcome back, {user?.name}</h1>
+      <h1 className="text-3xl font-bold">Welcome back, <span className="text-[#5b4df6]">{user?.name}</span> </h1>
       <StatsGrid stats={recruiterStats} />
     </div>
   );

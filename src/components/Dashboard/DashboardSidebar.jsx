@@ -23,7 +23,7 @@ const DashboardSidebar = () => {
       {navItems.map((item) => (
         <button
           key={item.label}
-          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm  transition-colors hover:bg-default"
+          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm  transition-colors hover:bg-default hover:text-black"
           type="button"
         >
           <item.icon className="size-5" />
